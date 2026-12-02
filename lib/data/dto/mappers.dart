@@ -8,6 +8,23 @@ import '../assets.dart';
 /// Domain models stay mapping-free so they can be constructed in tests and UI
 /// previews without a backend payload. Every default lives here, next to the
 /// wire format it belongs to.
+double? _parseCompleteness(dynamic value) {
+  if (value is num) return value.toDouble();
+  if (value is Map) {
+    final ratio = value['ratio'];
+    if (ratio is num) return ratio.toDouble();
+  }
+  return null; // Default fallback if it's missing or malformed
+}
+int _parseMatchScore(dynamic score) {
+  if (score is num) return score.toInt();
+  if (score is Map) {
+    final val = score['score'] ?? score['value'];
+    if (val is num) return val.toInt();
+  }
+  return 0; // Default fallback
+}
+
 ClothingItem clothingItemFromJson(Map<String, dynamic> json) {
   // The wardrobe API nests the vision provenance under the item's `legacy`
   // JSON column (§8.3); older responses carried the same keys flattened.
@@ -79,7 +96,7 @@ Outfit outfitFromJson(Map<String, dynamic> json) => Outfit(
       name: '${json['name'] ?? 'Untitled look'}',
       image: '${json['image'] ?? json['imageUrl'] ?? Img.outfitFlatlayBeige}',
       occasion: '${json['occasion'] ?? 'Casual'}',
-      match: ((json['match'] ?? json['matchScore']) as num?)?.toInt() ?? 85,
+      match: _parseMatchScore(json['match'] ?? json['matchScore']),
       pieces: [
         for (final p in (json['pieces'] as List? ?? const [])) '$p',
       ],
@@ -101,7 +118,7 @@ Outfit outfitFromJson(Map<String, dynamic> json) => Outfit(
       ],
       explanation: json['explanation'] as String?,
       favorite: json['favorite'] == true,
-      completeness: (json['completeness'] as num?)?.toDouble(),
+      completeness: _parseCompleteness(json['completeness']),
       variant: json['variant'] as String?,
       note: json['note'] as String?,
       keptFromOriginal: (json['keptFromOriginal'] as num?)?.toInt(),

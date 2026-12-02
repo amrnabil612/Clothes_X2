@@ -1,10 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import {
   aiEngine,
-  llm,
   memoryStore,
 } from '../../../common/legacy/legacy-modules';
 import { AIUsage } from '../../../database/entities/ai.entity';
@@ -12,19 +11,20 @@ import { detectLanguage } from '../../../language';
 import { StylistContextService } from './context.service';
 import { StylistConversationService } from './conversation.service';
 
-/**
- * The chat turn, non-streaming: assemble context, let the LLM answer when
- * configured, fall back to the rule engine, learn from the turn, persist the
- * conversation and track usage. Extracted from StylistService so the
- * orchestrator stays thin; the public API surface is unchanged.
- */
+// Make sure this import path points to where your GeminiStylistService actually lives
+// If it's in the same folder, it's './stylist.service'
+import { GeminiStylistService } from './gemini.service'; 
+
 @Injectable()
 export class StylistChatService {
+  private readonly logger = new Logger(StylistChatService.name);
+
   constructor(
     @InjectRepository(AIUsage)
     private readonly usageRepo: Repository<AIUsage>,
     private readonly conversationService: StylistConversationService,
     private readonly contextService: StylistContextService,
+    private readonly geminiStylistService: GeminiStylistService, // <--- Injected here
   ) {}
 
   async chat(userId: string, body: Record<string, any>) {
@@ -34,11 +34,13 @@ export class StylistChatService {
       throw new BadRequestException('message is required.');
     }
 
+    // 1. Assemble Context (gets wardrobe, weather, style profile)
     const ctx = await this.contextService.assembleContext(userId, message);
     const language =
       body?.language === 'ar' || body?.language === 'en'
         ? body.language
         : detectLanguage(message);
+        
     let source = 'rules';
     let reply = '';
     let intent = 'chat';
@@ -52,33 +54,35 @@ export class StylistChatService {
       ? history
       : await this.conversationService.recallTurns(userId, conversationId);
 
-    if (llm.status().configured) {
-      try {
-        const generated = await llm.stylistChat({
-          message,
-          history: serverHistory,
-          wardrobe: ctx.shortlist,
-          weather: ctx.weather,
-          styleProfile: ctx.styleProfile,
-          memoryDigest: memoryStore.digest(ctx.memory),
-          events: ctx.events,
-          imageUrl: body?.dataUrl || body?.imageUrl || null,
-          language,
-        });
-        reply = generated.text;
-        intent = generated.intent;
-        followUp = generated.followUp;
-        constraints = generated.constraints;
-        memoryNotes = generated.memoryNotes;
-        occasion = generated.occasion || occasion;
-        tokens = generated.tokens;
-        source = llm.status().provider;
-        ctx.outfit = this.contextService.buildOutfitFromIds(generated.itemIds, ctx, { occasion }) as any;
-      } catch {
-        /* rule engine rescues below */
+    // 2. Call Gemini
+    try {
+      const generated = await this.geminiStylistService.chat({
+        message,
+        // Map your history to the format Gemini expects
+        history: serverHistory.map((t: any) => ({
+          role: t.fromUser ? 'user' : 'assistant',
+          text: t.text,
+        })),
+        wardrobe: ctx.shortlist, // Pass the wardrobe so Gemini can pick IDs!
+      });
+
+      if (generated.success && generated.parsed) {
+        reply = generated.reply;
+        source = 'gemini';
+        intent = generated.parsed.intent || 'chat';
+        
+        // Extract the selected IDs and build the full outfit object!
+        const selectedIds = generated.parsed.entities?.selectedItemIds || [];
+        if (selectedIds.length > 0) {
+          ctx.outfit = this.contextService.buildOutfitFromIds(selectedIds, ctx, { occasion }) as any;
+        }
       }
+    } catch (e) {
+      this.logger.warn(`Gemini chat failed: ${(e as Error).message}`);
+      // Fallback to rule engine below
     }
 
+    // 3. Fallback to Rule Engine if Gemini failed
     if (!reply) {
       const fallback = aiEngine.chatReply(message, {
         wardrobe: ctx.wardrobe,
@@ -97,6 +101,7 @@ export class StylistChatService {
       }
     }
 
+    // 4. Learn, Save, and Track
     const outfit = ctx.outfit || null;
     const memoryDb = await this.contextService.readMemoriesDb(userId);
     if (this.contextService.learnTurn(memoryDb, userId, message, memoryNotes)) {
