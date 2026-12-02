@@ -565,6 +565,7 @@ class SwProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     // Placeholder for missing/failed photos: reads as an intentional empty
     // state, not a broken image.
     final fallback = Container(
@@ -575,6 +576,15 @@ class SwProductImage extends StatelessWidget {
         child: SwIconView(
           SwIcon.shirt,
           size: 44,
+=======
+    final fallback = SizedBox(
+      height: height,
+      width: width,
+      child: const Center(
+        child: SwIconView(
+          SwIcon.shirt,
+          size: 22,
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
           color: AppColors.textTertiary,
         ),
       ),

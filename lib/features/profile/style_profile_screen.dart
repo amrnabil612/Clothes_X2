@@ -7,7 +7,10 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/sw_screen.dart';
 import '../../core/widgets/sw_widgets.dart';
 import '../../data/app_state.dart';
+<<<<<<< HEAD
 import '../../data/controllers/account_controller.dart';
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 import '../../data/models.dart';
 
 /// "My Style Profile" — loads the authenticated user's style blueprint from
@@ -23,6 +26,7 @@ import '../../data/models.dart';
 /// The email is displayed read-only on purpose — changing it needs a
 /// verification flow that does not exist yet.
 class StyleProfileScreen extends StatefulWidget {
+<<<<<<< HEAD
   const StyleProfileScreen._(this._accountController);
 
   factory StyleProfileScreen({Key? key, AccountController? accountController}) {
@@ -32,6 +36,9 @@ class StyleProfileScreen extends StatefulWidget {
   }
 
   final AccountController _accountController;
+=======
+  const StyleProfileScreen({super.key});
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 
   @override
   State<StyleProfileScreen> createState() => _StyleProfileScreenState();
@@ -49,11 +56,14 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
     'Formal', 'Elegant', 'Streetwear', 'Sporty', 'Bohemian', 'Preppy',
   ];
 
+<<<<<<< HEAD
   static const _genderOptions = [
     ('female', 'Female'),
     ('male', 'Male'),
   ];
 
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   static const _fitOptions = [
     ('slim', 'Slim'),
     ('regular', 'Regular'),
@@ -75,7 +85,10 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
   final Set<String> _styles = {};
 
   String _fit = 'regular';
+<<<<<<< HEAD
   String? _gender;
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   String? _top;
   String? _bottom;
   String? _shoe;
@@ -105,15 +118,26 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
       _error = null;
     });
 
+<<<<<<< HEAD
     final ok = await widget._accountController.loadProfile();
     if (!mounted) return;
 
     final profile = widget._accountController.profile;
+=======
+    final ok = await AppState.instance.loadProfile();
+    if (!mounted) return;
+
+    final profile = AppState.instance.profile;
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     if (!ok || profile == null) {
       setState(() {
         _loading = false;
         _error =
+<<<<<<< HEAD
             widget._accountController.profileError ?? 'Could not load your style profile.';
+=======
+            AppState.instance.profileError ?? 'Could not load your style profile.';
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
       });
       return;
     }
@@ -133,7 +157,10 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
       ..clear()
       ..addAll(p.preferredStyles);
     _fit = p.fitPreference;
+<<<<<<< HEAD
     _gender = p.gender;
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     _top = p.topSize;
     _bottom = p.bottomSize;
     _shoe = p.shoeSize;
@@ -154,7 +181,11 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
       _error = null;
     });
 
+<<<<<<< HEAD
     final current = widget._accountController.profile;
+=======
+    final current = AppState.instance.profile;
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     if (current == null) {
       setState(() {
         _saving = false;
@@ -176,7 +207,10 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
       heightCm: _intOrNull(_height.text),
       weightKg: _intOrNull(_weight.text),
       fitPreference: _fit,
+<<<<<<< HEAD
       gender: _gender,
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
       topSize: _top,
       bottomSize: _bottom,
       shoeSize: _shoe,
@@ -184,10 +218,17 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
 
     // Name goes through its own endpoint; the style fields through the style
     // profile endpoint. Both are scoped to the token's own account.
+<<<<<<< HEAD
     UserProfile? saved = await widget._accountController.saveStyleProfile(draft);
     final nameChanged = _name.text.trim() != current.name;
     if (saved != null && nameChanged) {
       saved = await widget._accountController.updateName(_name.text.trim());
+=======
+    UserProfile? saved = await AppState.instance.saveStyleProfile(draft);
+    final nameChanged = _name.text.trim() != current.name;
+    if (saved != null && nameChanged) {
+      saved = await AppState.instance.updateName(_name.text.trim());
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     }
 
     if (!mounted) return;
@@ -215,7 +256,11 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     final profile = widget._accountController.profile;
+=======
+    final profile = AppState.instance.profile;
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 
     return SwScreen(
       bottomBar: _loading || _saving
@@ -280,6 +325,7 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
                 const SizedBox(height: Insets.lg),
                 // Read-only: email changes require a verification flow.
                 Text('Email Address', style: AppText.label),
+<<<<<<< HEAD
                 const SizedBox(height: Insets.lg),
                 Text('Gender', style: AppText.label),
                 const SizedBox(height: Insets.sm),
@@ -299,6 +345,8 @@ class _StyleProfileScreenState extends State<StyleProfileScreen> {
                       ),
                   ],
                 ),
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
                 const SizedBox(height: Insets.sm),
                 _ReadOnlyEmail(email: profile?.email ?? '—'),
               ],

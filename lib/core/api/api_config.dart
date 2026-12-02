@@ -4,10 +4,17 @@ import 'package:flutter/foundation.dart';
 ///
 /// - Android emulator → host machine is `10.0.2.2`
 /// - iOS simulator / desktop / web → `localhost`
+<<<<<<< HEAD
 /// Override with `--dart-define=API_BASE_URL=http://<lan-ip>:3002` to run on
 /// a physical device (e.g. `--dart-define=API_BASE_URL=http://192.168.1.5:3002`).
 /// The phone and the PC must be on the same Wi-Fi, and the backend must be
 /// running (`npm run dev` in backend/).
+=======
+/// Override with `--dart-define=API_BASE_URL=http://<lan-ip>:3001` to run on
+/// a physical device (e.g. `--dart-define=API_BASE_URL=http://192.168.1.5:3001`).
+/// The phone and the PC must be on the same Wi-Fi, and the backend must be
+/// running (`npm start` in backend/).
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 abstract final class ApiConfig {
   static const String _envUrl = String.fromEnvironment(
     'API_BASE_URL',
@@ -36,6 +43,7 @@ abstract final class ApiConfig {
   /// so a short cap is what turns a genuine hang into a fast, honest error.
   static const Duration timeout = Duration(seconds: 8);
 
+<<<<<<< HEAD
   /// Budget for the AI endpoints, which are a different order of magnitude.
   ///
   /// The stylist calls a free-tier LLM and then falls back to the rule engine,
@@ -54,6 +62,12 @@ abstract final class ApiConfig {
   /// must not be dropped on the shared 8s budget, or a rejected photo would be
   /// reported as an upload timeout instead of a real "not clothing" verdict.
   static const Duration analyzeTimeout = Duration(seconds: 90);
+=======
+  /// Style/vision analyzes can take up to ~30s on a cold model load. The gate
+  /// verdict must not be dropped on the shared 8s budget, or a rejected photo
+  /// would fall back to heuristic tags and be saved as clothing.
+  static const Duration analyzeTimeout = Duration(seconds: 60);
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 
   /// Uploads carry photo bytes — allow a full minute.
   static const Duration uploadTimeout = Duration(seconds: 60);

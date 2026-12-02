@@ -118,8 +118,11 @@ class _CreateOutfitScreenState extends State<CreateOutfitScreen> {
                     ),
                     const SizedBox(height: Insets.md),
                     _buildPieces(),
+<<<<<<< HEAD
                     const SizedBox(height: Insets.lg),
                     _buildCanvas(),
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
                     const SizedBox(height: Insets.xl),
                     Text(
                       'STYLE TONE INSPIRATION',
@@ -174,6 +177,7 @@ class _CreateOutfitScreenState extends State<CreateOutfitScreen> {
     );
   }
 
+<<<<<<< HEAD
   /// Preview board: each picked piece can be dragged to arrange the look.
   /// Positions are for the preview only; the saved outfit stores the pieces.
   final _pos = <String, Offset>{};
@@ -227,6 +231,8 @@ class _CreateOutfitScreenState extends State<CreateOutfitScreen> {
     );
   }
 
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   /// The four slot rows in their loading / empty / error / ready variants.
   Widget _buildPieces() {
     if (_state.wardrobeLoading && _state.wardrobe.isEmpty) {
@@ -305,9 +311,16 @@ class _CreateOutfitScreenState extends State<CreateOutfitScreen> {
   /// Opens the item picker for one slot, filtered to that slot's categories.
   Future<void> _pickSlot((String, String, List<String>) slot) async {
     final (label, _, categories) = slot;
+<<<<<<< HEAD
     // Every wardrobe item is offered. The sheet opens on "All" and has one
     // chip per category, so nothing is hidden behind the slot's own category.
     final candidates = List<ClothingItem>.of(_state.wardrobe);
+=======
+    final candidates = [
+      for (final item in _state.wardrobe)
+        if (categories.contains(item.category)) item,
+    ];
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     final result = await showModalBottomSheet<_SlotPick>(
       context: context,
       isScrollControlled: true,
@@ -316,7 +329,10 @@ class _CreateOutfitScreenState extends State<CreateOutfitScreen> {
         slot: label,
         items: candidates,
         selected: _selected[label],
+<<<<<<< HEAD
         slotCategories: categories,
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
       ),
     );
     if (result == null || !mounted) return;
@@ -451,17 +467,25 @@ class _SlotRow extends StatelessWidget {
 /// Pops `(clear: true, item: null)` when the slot should be emptied,
 /// `(clear: false, item: picked)` when an item is chosen, and `null` when the
 /// sheet is dismissed without a decision.
+<<<<<<< HEAD
 class _ItemPickerSheet extends StatefulWidget {
+=======
+class _ItemPickerSheet extends StatelessWidget {
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   const _ItemPickerSheet({
     required this.slot,
     required this.items,
     required this.selected,
+<<<<<<< HEAD
     this.slotCategories = const [],
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   });
 
   final String slot;
   final List<ClothingItem> items;
   final ClothingItem? selected;
+<<<<<<< HEAD
   final List<String> slotCategories;
 
   @override
@@ -473,12 +497,15 @@ class _ItemPickerSheetState extends State<_ItemPickerSheet> {
 
   String get slot => widget.slot;
   ClothingItem? get selected => widget.selected;
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 
   static String _titleFor(String slot) =>
       'Choose ${slot[0]}${slot.substring(1).toLowerCase()}';
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     final cats = <String>[
       'All',
       ...{for (final i in widget.items) i.category},
@@ -486,6 +513,8 @@ class _ItemPickerSheetState extends State<_ItemPickerSheet> {
     final items = _cat == 'All'
         ? widget.items
         : [for (final i in widget.items) if (i.category == _cat) i];
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.6,
       child: SafeArea(
@@ -521,6 +550,7 @@ class _ItemPickerSheetState extends State<_ItemPickerSheet> {
                 ),
               ],
               const SizedBox(height: Insets.md),
+<<<<<<< HEAD
               SizedBox(
                 height: 36,
                 child: ListView(
@@ -540,6 +570,8 @@ class _ItemPickerSheetState extends State<_ItemPickerSheet> {
                 ),
               ),
               const SizedBox(height: Insets.md),
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
               Expanded(
                 child: items.isEmpty
                     ? Center(

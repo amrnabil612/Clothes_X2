@@ -1,8 +1,12 @@
 import 'dart:io';
 
+<<<<<<< HEAD
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+=======
+import 'package:flutter_test/flutter_test.dart';
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 import 'package:smartwardrobe/core/api/api_client.dart';
 import 'package:smartwardrobe/data/app_state.dart';
 
@@ -19,6 +23,7 @@ import 'package:smartwardrobe/data/app_state.dart';
 /// Skips gracefully when the backend is not running (same convention as
 /// `backend_contract_test.dart`).
 void main() {
+<<<<<<< HEAD
   // AppState notifies listeners during login; a binding must exist first.
   TestWidgetsFlutterBinding.ensureInitialized();
   // The test binding installs a mock HttpOverrides that fails every request
@@ -44,6 +49,9 @@ void main() {
   final base =
       Platform.environment['API_BASE_URL'] ?? 'http://localhost:3002/api';
 
+=======
+  final base = Platform.environment['API_BASE_URL'] ?? 'http://localhost:3001';
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 
   Future<bool> backendUp() async {
     final client = HttpClient();
@@ -109,7 +117,11 @@ void main() {
         reason: '$fixture must be rejected, not staged as default clothing',
       );
     }
+<<<<<<< HEAD
   }, timeout: const Timeout(Duration(minutes: 3)));
+=======
+  });
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 
   test('clothing: a real garment still stages as clothing-vision', () async {
     if (!await backendUp()) {
@@ -147,8 +159,13 @@ void main() {
       }
     }
     fail('no clothing asset staged successfully');
+<<<<<<< HEAD
   }, timeout: const Timeout(Duration(minutes: 5)));
 }
 /// Pass-through so the test binding's mock HTTP layer is fully replaced.
 class _RealHttpOverrides extends HttpOverrides {}
 
+=======
+  });
+}
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47

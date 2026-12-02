@@ -8,7 +8,11 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/sw_screen.dart';
 import '../../data/app_state.dart';
+<<<<<<< HEAD
 import '../../data/controllers/account_controller.dart';
+=======
+import '../../data/mock_data.dart';
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 
 /// Frame 1 - the branded splash shown while the app boots.
 ///
@@ -50,7 +54,11 @@ class _SplashScreenState extends State<SplashScreen> {
   /// display time has passed. Routing on a bare timer would strand a valid
   /// user on onboarding whenever the network is slower than the animation.
   Future<void> _boot() async {
+<<<<<<< HEAD
     await widget._accountController.restoreSession();
+=======
+    await AppState.instance.restoreSession();
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     await Future<void>.delayed(_minimumSplash);
     _route();
   }
@@ -59,7 +67,11 @@ class _SplashScreenState extends State<SplashScreen> {
   void _route() {
     if (!mounted || _routed) return;
     _routed = true;
+<<<<<<< HEAD
     if (widget._accountController.isAuthenticated) {
+=======
+    if (AppState.instance.isAuthenticated) {
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
       Navigator.of(context).pushReplacementNamed(Routes.shell);
       return;
     }

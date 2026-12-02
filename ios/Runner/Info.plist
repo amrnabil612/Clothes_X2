@@ -6,8 +6,11 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos of your clothes to add them to your wardrobe.</string>
+<<<<<<< HEAD
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Show weather for where you are, so outfit picks match real conditions.</string>
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose clothing photos from your library to add them to your wardrobe.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

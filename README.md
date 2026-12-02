@@ -169,8 +169,14 @@ resolution and renamed to semantic names (`assets/images/`). Fonts live in
 `assets/fonts/`.
 
 ## Team setup (fresh clone)
+## Team setup (fresh clone)
 
 ```bash
+# A. Clone
+git clone <repo-url>
+cd <repo>
+
+# B. Local AI models (one-time; ~255 MB, NOT committed to git)
 # A. Clone
 git clone <repo-url>
 cd <repo>
@@ -185,6 +191,7 @@ npm run setup:models        # downloads Marqo/marqo-fashionSigLIP + all-MiniLM-L
 npm run dev                 # NestJS, watches src/ → http://localhost:3002/api
                             # Swagger UI: http://localhost:3002/docs
 
+# D. Flutter app (second terminal, from the repo root)
 # D. Flutter app (second terminal, from the repo root)
 flutter pub get
 flutter run

@@ -176,8 +176,34 @@ class MatchFactor {
   /// [value] x [weight] — the points this factor actually contributed.
   final double contribution;
 
+<<<<<<< HEAD
   /// Matches the legacy `(label, value)` shape used by the mock data.
   ({String label, int value}) get row => (label: label, value: value);
+=======
+  factory MatchFactor.fromJson(Map<String, dynamic> json) => MatchFactor(
+        key: '${json['key'] ?? ''}',
+        label: '${json['label'] ?? ''}',
+        value: (json['value'] as num?)?.toInt() ?? 0,
+        weight: (json['weight'] as num?)?.toDouble() ?? 0,
+        applied: json['applied'] != false,
+        contribution: (json['contribution'] as num?)?.toDouble() ?? 0,
+      );
+
+  /// Matches the legacy `(label, value)` shape used by the mock data.
+  ({String label, int value}) get row => (label: label, value: value);
+
+  /// The backend shape `POST /outfits` accepts for a persisted breakdown, so a
+  /// saved recommendation keeps the exact report the user was shown instead of
+  /// the backend re-deriving a different one.
+  Map<String, dynamic> toJson() => {
+        'key': key,
+        'label': label,
+        'value': value,
+        'weight': weight,
+        'applied': applied,
+        'contribution': contribution,
+      };
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 }
 
 /// A saved or AI generated outfit.
@@ -190,6 +216,8 @@ class Outfit {
     required this.occasion,
     required this.match,
     required this.pieces,
+    this.compatibilityScore,
+    this.rankingScore,
     this.summary,
     this.itemIds,
     this.breakdown,
@@ -208,7 +236,21 @@ class Outfit {
   final String name;
   final String image;
   final String occasion;
+
+  /// Backend legacy field. On recommended looks it is a backward-compatible
+  /// alias of [compatibilityScore]; on old/local outfits it is the score.
   final int match;
+
+  /// The explained 11-factor compatibility score the UI should display.
+  /// Null on old/local outfits, where [match] is the compatibility itself.
+  final int? compatibilityScore;
+
+  /// The engine's internal ordering score for recommended looks. It may differ
+  /// from [match]/[compatibilityScore] and must never label the Match %.
+  final int? rankingScore;
+
+  /// The number that labels the outfit as a compatibility percentage.
+  int get displayMatch => compatibilityScore ?? match;
 
   /// Names of the garments combined into this outfit.
   final List<String> pieces;
@@ -239,8 +281,47 @@ class Outfit {
   /// True when the remix had to rebuild the look from scratch.
   final bool regenerated;
 
+<<<<<<< HEAD
   /// Server creation time, used by the outfit history list.
   final DateTime? createdAt;
+=======
+  /// JSON mapping for the backend outfits API (§8.5).
+  factory Outfit.fromJson(Map<String, dynamic> json) => Outfit(
+        id: '${json['id'] ?? ''}',
+        name: '${json['name'] ?? 'Untitled look'}',
+        image: '${json['image'] ?? 'assets/images/outfit_flatlay_beige.jpg'}',
+        occasion: '${json['occasion'] ?? 'Casual'}',
+        match: (json['match'] as num?)?.toInt() ?? 85,
+        compatibilityScore: (json['compatibilityScore'] as num?)?.toInt(),
+        rankingScore: (json['rankingScore'] as num?)?.toInt(),
+        pieces: [
+          for (final p in (json['pieces'] as List? ?? const [])) '$p',
+        ],
+        summary: json['summary'] as String?,
+        itemIds: [
+          for (final p in (json['itemIds'] as List? ?? const [])) '$p',
+        ],
+        breakdown: [
+          for (final b in (json['breakdown'] as List? ?? const []))
+            (
+              label: '${b['label'] ?? ''}',
+              value: (b['value'] ?? 0).toInt(),
+            ),
+        ],
+        factors: [
+          for (final b in (json['breakdown'] as List? ?? const []))
+            if (b is Map)
+              MatchFactor.fromJson(Map<String, dynamic>.from(b)),
+        ],
+        explanation: json['explanation'] as String?,
+        favorite: json['favorite'] == true,
+        completeness: (json['completeness'] as num?)?.toDouble(),
+        variant: json['variant'] as String?,
+        note: json['note'] as String?,
+        keptFromOriginal: (json['keptFromOriginal'] as num?)?.toInt(),
+        regenerated: json['regenerated'] == true,
+      );
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 }
 
 /// A single row in the AI stylist conversation.
@@ -314,6 +395,34 @@ class OutfitMatch {
   /// Scored assembly of the matched pieces, when two or more were found.
   final Outfit? outfit;
   final String source;
+<<<<<<< HEAD
+=======
+
+  factory OutfitMatch.fromJson(Map<String, dynamic> json) {
+    final outfit = json['outfit'];
+    return OutfitMatch(
+      title: '${(json['reference'] as Map?)?['title'] ?? 'Reference outfit'}',
+      occasion: '${(json['reference'] as Map?)?['occasion'] ?? ''}',
+      notes: '${(json['reference'] as Map?)?['notes'] ?? ''}',
+      matches: [
+        for (final m in (json['matches'] as List? ?? const []))
+          if (m is Map) SlotMatch.fromJson(Map<String, dynamic>.from(m)),
+      ],
+      gaps: [
+        for (final g in (json['gaps'] as List? ?? const []))
+          if (g is Map) SlotGap.fromJson(Map<String, dynamic>.from(g)),
+      ],
+      similarity: (json['similarity'] as num?)?.toInt() ?? 0,
+      averageMatch: (json['averageMatch'] as num?)?.toInt() ?? 0,
+      wearable: json['wearable'] == true,
+      exactCount: (json['exactCount'] as num?)?.toInt() ?? 0,
+      outfit: outfit is Map
+          ? Outfit.fromJson(Map<String, dynamic>.from(outfit))
+          : null,
+      source: '${json['source'] ?? ''}',
+    );
+  }
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 }
 
 /// One slot of a reference look matched against the wardrobe.
@@ -342,6 +451,28 @@ class SlotMatch {
   final bool exact;
   final bool closeEnough;
   final String reason;
+<<<<<<< HEAD
+=======
+
+  factory SlotMatch.fromJson(Map<String, dynamic> json) {
+    final item = json['item'] is Map
+        ? Map<String, dynamic>.from(json['item'] as Map)
+        : null;
+    final request = json['request'] is Map
+        ? Map<String, dynamic>.from(json['request'] as Map)
+        : null;
+    return SlotMatch(
+      slotLabel: '${json['slotLabel'] ?? ''}',
+      requestedGarment: '${request?['garment'] ?? ''}',
+      itemName: '${item?['name'] ?? ''}',
+      image: '${item?['image'] ?? ''}',
+      score: (json['score'] as num?)?.toInt() ?? 0,
+      exact: json['exact'] == true,
+      closeEnough: json['closeEnough'] == true,
+      reason: '${json['reason'] ?? ''}',
+    );
+  }
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 }
 
 /// A slot the wardrobe cannot fill properly.
@@ -362,6 +493,17 @@ class SlotGap {
   final String color;
   final String material;
   final String reason;
+<<<<<<< HEAD
+=======
+
+  factory SlotGap.fromJson(Map<String, dynamic> json) => SlotGap(
+        slotLabel: '${json['slotLabel'] ?? ''}',
+        missing: '${json['missing'] ?? ''}',
+        color: '${json['color'] ?? ''}',
+        material: '${json['material'] ?? ''}',
+        reason: '${json['reason'] ?? ''}',
+      );
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 }
 
 /// A garment recommendation produced by the shopping assistant.
@@ -456,6 +598,7 @@ class StyleColor {
   final int? count;
 }
 
+<<<<<<< HEAD
 /// A wardrobe category row on the Style DNA screen.
 @immutable
 class StyleCategory {
@@ -547,6 +690,8 @@ class DiscoverContent {
   bool get isEmpty => trends.isEmpty && looks.isEmpty;
 }
 
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 // ----------------------------------------------------------------- profile
 
 /// The signed-in account plus its editable style blueprint.
@@ -554,7 +699,11 @@ class DiscoverContent {
 /// Mirrors `GET /users/me` on the backend, where the subject is always resolved
 /// from the bearer token — the client never sends a user id. Every field other
 /// than [id] is either read-only (email, createdAt) or editable through
+<<<<<<< HEAD
 /// the `styleProfileToJson` mapper / [copyWith].
+=======
+/// [toStyleProfileJson] / [copyWith].
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 @immutable
 class UserProfile {
   const UserProfile({
@@ -563,7 +712,10 @@ class UserProfile {
     required this.email,
     required this.createdAt,
     this.avatarUrl,
+<<<<<<< HEAD
     this.gender,
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     this.favoriteColors = const [],
     this.preferredStyles = const [],
     this.heightCm,
@@ -584,10 +736,13 @@ class UserProfile {
   /// Optional remote avatar. Null falls back to the bundled placeholder.
   final String? avatarUrl;
 
+<<<<<<< HEAD
   /// 'male' or 'female', or null when the user has not said. The stylist uses
   /// this to keep recommendations and outfit building in the right lane.
   final String? gender;
 
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   final List<String> favoriteColors;
   final List<String> preferredStyles;
   final int? heightCm;
@@ -657,9 +812,56 @@ class UserProfile {
   /// Human readable weight, e.g. "72 kg".
   String? get weightLabel => weightKg == null ? null : '$weightKg kg';
 
+<<<<<<< HEAD
   UserProfile copyWith({
     String? name,
     String? gender,
+=======
+  /// Parses the `/users/me` payload. Tolerant by design: a missing style
+  /// profile or a null measurement renders as "not set" rather than throwing.
+  factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final style = (json['styleProfile'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final sizes = (style['sizes'] as Map?)?.cast<String, dynamic>() ?? const {};
+    return UserProfile(
+      id: '${json['id'] ?? ''}',
+      name: '${json['name'] ?? ''}'.trim().isEmpty
+          ? '${json['email'] ?? 'Member'}'
+          : '${json['name']}'.trim(),
+      email: '${json['email'] ?? ''}',
+      createdAt: DateTime.tryParse('${json['createdAt'] ?? ''}')?.toLocal(),
+      avatarUrl: json['avatarUrl'] == null
+          ? null
+          : '${json['avatarUrl']}'.trim().isEmpty
+              ? null
+              : '${json['avatarUrl']}',
+      favoriteColors: _strings(style['favoriteColors']),
+      preferredStyles: _strings(style['preferredStyles']),
+      heightCm: _intOrNull(style['heightCm']),
+      weightKg: _intOrNull(style['weightKg']),
+      fitPreference: '${style['fitPreference'] ?? 'regular'}',
+      topSize: _nullIfEmpty(sizes['top']),
+      bottomSize: _nullIfEmpty(sizes['bottom']),
+      shoeSize: _nullIfEmpty(sizes['shoe'] ?? sizes['shoes']),
+    );
+  }
+
+  /// Only the editable style fields, shaped for `PATCH /users/me/style-profile`.
+  Map<String, dynamic> toStyleProfileJson() => {
+        'favoriteColors': favoriteColors,
+        'preferredStyles': preferredStyles,
+        'heightCm': heightCm,
+        'weightKg': weightKg,
+        'fitPreference': fitPreference,
+        'sizes': {
+          'top': topSize,
+          'bottom': bottomSize,
+          'shoe': shoeSize,
+        },
+      };
+
+  UserProfile copyWith({
+    String? name,
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     String? email,
     String? avatarUrl,
     List<String>? favoriteColors,
@@ -677,7 +879,10 @@ class UserProfile {
         email: email ?? this.email,
         createdAt: createdAt,
         avatarUrl: avatarUrl ?? this.avatarUrl,
+<<<<<<< HEAD
         gender: gender ?? this.gender,
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
         favoriteColors: favoriteColors ?? this.favoriteColors,
         preferredStyles: preferredStyles ?? this.preferredStyles,
         heightCm: heightCm ?? this.heightCm,
@@ -688,4 +893,20 @@ class UserProfile {
         shoeSize: shoeSize ?? this.shoeSize,
       );
 
+<<<<<<< HEAD
+=======
+  static List<String> _strings(Object? value) => [
+        for (final v in (value as List? ?? const [])) '$v'.trim(),
+      ].where((v) => v.isNotEmpty).toList();
+
+  static int? _intOrNull(Object? value) {
+    if (value is num) return value.toInt();
+    return int.tryParse('${value ?? ''}'.trim());
+  }
+
+  static String? _nullIfEmpty(Object? value) {
+    final text = '${value ?? ''}'.trim();
+    return text.isEmpty ? null : text;
+  }
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 }

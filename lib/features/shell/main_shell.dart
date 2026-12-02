@@ -6,7 +6,10 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../app.dart';
 import '../../data/app_state.dart';
+<<<<<<< HEAD
 import '../../data/controllers/account_controller.dart';
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 import '../home/home_screen.dart';
 import '../outfits/outfits_screen.dart';
 import '../profile/profile_screen.dart';
@@ -64,7 +67,11 @@ class _MainShellState extends State<MainShell> {
   /// Sends unauthenticated visitors back to Login without leaving the shell
   /// behind them in the back stack.
   void _requireAuth() {
+<<<<<<< HEAD
     if (!mounted || widget.accountController.isAuthenticated) return;
+=======
+    if (!mounted || AppState.instance.isAuthenticated) return;
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     Navigator.of(context).pushNamedAndRemoveUntil(Routes.login, (_) => false);
   }
 

@@ -14,6 +14,7 @@ application data (uploaded images stay in file/object storage).
 ```bash
 cd backend
 npm install
+<<<<<<< HEAD
 npm run setup:models   # one-time: download local AI models (see below)
 npm run dev            # NestJS with watch → http://localhost:3002/api
 # → Swagger UI: http://localhost:3002/docs
@@ -44,6 +45,39 @@ only missing files, and never overwrites an existing cache).
 > later, add `revision` to the `from_pretrained`/`pipeline` options in the two
 > loaders. Current `main` SHAs seen during setup: `Marqo/marqo-fashionSigLIP`
 > is not pinned on the Node side, `Xenova/all-MiniLM-L6-v2` →
+> `751bff37182d3f1213fa05d7196b954e230abad9`.
+=======
+npm run setup:models   # one-time: download AI models into .model-cache (see below)
+npm start
+# → http://localhost:3001  (endpoint index at GET /docs)
+```
+
+The Flutter app auto-connects (Android emulator: `10.0.2.2:3001`,
+desktop/iOS/Chrome: `localhost:3001`). If the backend is down, the app falls back
+to bundled mock data and shows an "Offline demo" badge.
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
+
+## Local AI models (backend/.model-cache)
+
+The Express runtime analyzes garment photos **locally** with transformers.js
+(ONNX, q8), so no API key is required for clothing analysis:
+
+| Model | Purpose | Loader |
+| --- | --- | --- |
+| `Marqo/marqo-fashionCLIP` | clothing/non-clothing gate + all attributes (512-dim) | `src/clothing-vision/encoder.js` |
+| `Xenova/all-MiniLM-L6-v2` | semantic retrieval (384-dim) | `src/retrieval.js` |
+
+Both load lazily from `backend/.model-cache` (set explicitly by both loaders).
+Weights are ignored by git; on a fresh clone run `npm run setup:models` (reuses
+the app's own loaders, so it fetches exactly what the server loads, downloads
+only missing files, and never overwrites an existing cache).
+
+> **Model reproducibility note.** Models resolve from the Hugging Face Hub
+> default `main` revision. The flat transformers.js cache does not record the
+> original commit SHA, so none is hard-coded (no guessing). To lock a revision
+> later, add `revision` to the `from_pretrained`/`pipeline` options in the two
+> loaders. Current `main` SHAs seen during setup: `Marqo/marqo-fashionCLIP` →
+> `44f4c655124ed71e90cbf528d82f508d69d8a81b`, `Xenova/all-MiniLM-L6-v2` →
 > `751bff37182d3f1213fa05d7196b954e230abad9`.
 
 ## API map (spec §8)
@@ -82,10 +116,13 @@ enabled and how to turn the rest on.
 | Photo → outfit matching | LLM key **with vision** | plan derived from the filename |
 | Semantic retrieval | MiniLM q8 (via `npm run setup:models`) | lexical scorer |
 
+<<<<<<< HEAD
 `npm install` does **not** pull the embedding runtime in — it is an
 `optionalDependencies` entry. Skipping it keeps the install small; the server
 detects its absence and uses the lexical scorer instead.
 
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 Free keys, no card required:
 
 ```bash
@@ -100,6 +137,7 @@ GEMINI_API_KEY=…        # https://aistudio.google.com/apikey  (default)
 # EMBEDDINGS=on         # `off` forces lexical retrieval
 ```
 
+<<<<<<< HEAD
 Embeddings run locally on `Xenova/all-MiniLM-L6-v2` (384-dim, downloaded once
 on first use). `retrieval.js` tries `@huggingface/transformers` first and falls
 back to the retired `@xenova/transformers` if you already have it installed; it
@@ -108,6 +146,8 @@ critical `protobufjs` advisory into the tree. If neither is installed, or
 `EMBEDDINGS=off`, retrieval silently degrades to the lexical scorer and
 `GET /ai/capabilities` reports `fallback: "lexical"` with the reason.
 
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 ### Modules
 
 | File | Responsibility |
@@ -144,4 +184,8 @@ uvicorn main:app --port 8000
 
 `/ai/chat` and `/ai/generate-outfit` no longer depend on it — they use the
 in-process engine. Auth is demo-grade SHA-256 — swap for `@nestjs/jwt` +
+<<<<<<< HEAD
 bcrypt per §6 before production.
+=======
+bcrypt + PostgreSQL per §6 before production.
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47

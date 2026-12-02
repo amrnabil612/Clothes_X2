@@ -1,6 +1,7 @@
 {
   "name": "smartwardrobe-backend",
   "version": "1.0.0",
+<<<<<<< HEAD
   "description": "SmartWardrobe backend: NestJS API for auth, wardrobe, AI styling, outfits, planner, shopping and admin. All application data lives in MySQL via TypeORM; the legacy JSON runtime and the SQLite fallback have been removed.",
   "author": "SmartWardrobe Team",
   "private": true,
@@ -13,6 +14,20 @@
     "start": "nest start",
     "dev": "nest start --watch",
     "start:prod": "node dist/main.js",
+=======
+  "description": "SmartWardrobe backend: NestJS main API (Home/Today, Wardrobe, AI, Outfits, Planner, Shopping, Admin) + Express legacy runtime (server.js, API Overview §8 + AI pipeline §9).",
+  "author": "SmartWardrobe Team",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "start:nest": "nest start",
+    "start:nest:dev": "nest start --watch",
+    "start:nest:debug": "nest start --debug --watch",
+    "start:nest:prod": "node dist/main",
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     "prebuild": "rimraf dist",
     "build": "nest build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -23,11 +38,16 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
+<<<<<<< HEAD
     "embeddings:install": "npm install @huggingface/transformers",
     "setup:models": "node scripts/setup-models.js",
     "vision:selftest": "node scripts/vision-selftest.js",
     "vision:eval": "node scripts/vision-eval.js",
     "scrape": "ts-node -r tsconfig-paths/register src/scraping/scrape.cli.ts"
+=======
+    "setup:models": "node scripts/setup-models.js",
+    "vision:selftest": "node scripts/vision-selftest.js"
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   },
   "optionalDependencies": {
     "@huggingface/transformers": "^4.3.0"
@@ -52,14 +72,22 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "compression": "^1.8.0",
+<<<<<<< HEAD
     "cors": "^2.8.6",
+=======
+    "cors": "^2.8.5",
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     "dayjs": "^1.11.13",
     "dotenv": "^18.0.4",
     "express": "^4.19.2",
     "helmet": "^8.1.0",
+<<<<<<< HEAD
     "keyv-redis": "^1.3.4",
     "multer": "^1.4.5-lts.1",
     "mysql2": "^3.24.6",
+=======
+    "multer": "^1.4.5-lts.1",
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",
@@ -107,10 +135,13 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+<<<<<<< HEAD
   },
   "overrides": {
     "@nestjs/swagger": {
       "js-yaml": "^4.3.2"
     }
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   }
 }

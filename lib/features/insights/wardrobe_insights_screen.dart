@@ -36,7 +36,11 @@ class _WardrobeInsightsScreenState extends State<WardrobeInsightsScreen> {
     // Same deferral as WardrobeScreen: loadWardrobe() notifies synchronously
     // during the build phase when this pushed route is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+<<<<<<< HEAD
       if (mounted) widget._wardrobeController.load();
+=======
+      if (mounted) _state.loadWardrobe();
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     });
   }
 

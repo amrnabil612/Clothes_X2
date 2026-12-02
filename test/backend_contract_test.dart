@@ -23,6 +23,16 @@ void main() {
   // are waiting on a free-tier model, so the suite runs against live backends.
   const suiteTimeout = Timeout(Duration(minutes: 6));
 
+  /// Plain REST calls are fast, but anything that reaches the LLM has to wait on
+  /// a free-tier model, so those get their own budget rather than sharing the
+  /// short one and failing the whole suite on a slow generation.
+  const restTimeout = Duration(seconds: 8);
+  const aiTimeout = Duration(seconds: 120);
+
+  // The default 30s per-test budget is not enough once several of these calls
+  // are waiting on a free-tier model, so the suite runs against live backends.
+  const suiteTimeout = Timeout(Duration(minutes: 6));
+
   Future<dynamic> call(
     String method,
     String path, {
@@ -101,7 +111,11 @@ void main() {
       'occasion': 'date night',
       'count': 1,
     }, token: token, timeout: aiTimeout) as Map<String, dynamic>;
+<<<<<<< HEAD
     final outfit = outfitFromJson(Map<String, dynamic>.from((gen['outfits'] as List).first as Map));
+=======
+    final outfit = Outfit.fromJson(Map<String, dynamic>.from((gen['outfits'] as List).first as Map));
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     expect(outfit.match, greaterThan(70));
     expect(outfit.itemIds, isNotNull);
     expect(outfit.itemIds!.length, greaterThanOrEqualTo(3));
@@ -125,7 +139,11 @@ void main() {
     );
 
     // The same report must survive the model layer.
+<<<<<<< HEAD
     final factors = outfitFromJson({
+=======
+    final factors = Outfit.fromJson({
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
       'id': 'x',
       'breakdown': breakdown,
     }).factors;
@@ -137,6 +155,7 @@ void main() {
     }, token: token, timeout: aiTimeout) as Map<String, dynamic>;
     expect((chat['reply'] as String).length, greaterThan(20));
     expect(chat['source'], isNotNull);
+<<<<<<< HEAD
     final chatMemory = (chat['memory'] as Map?)?.cast<String, dynamic>();
     expect(chatMemory?['digest'], isNotNull);
     final chatOutfit = (chat['outfit'] as Map?)?.cast<String, dynamic>();
@@ -144,6 +163,8 @@ void main() {
       expect(chatOutfit['match'], isA<int>());
       expect((chatOutfit['itemIds'] as List?) ?? const [], isNotEmpty);
     }
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
 
     // Conversation memory: the second turn must see the first.
     await call('POST', '/ai/chat', body: {
@@ -181,8 +202,12 @@ void main() {
         as Map<String, dynamic>;
     expect(dna['styleDna'], isNotNull);
 
+<<<<<<< HEAD
     final caps = await call('GET', '/ai/capabilities', token: token)
         as Map<String, dynamic>;
+=======
+    final caps = await call('GET', '/ai/capabilities') as Map<String, dynamic>;
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     expect((caps['features'] as Map)['remix'], true);
     expect((caps['features'] as Map)['keylessWeather'], true);
 
@@ -224,6 +249,63 @@ void main() {
     await call('DELETE', '/ai/conversations', token: token);
   }, timeout: suiteTimeout);
 
+<<<<<<< HEAD
+=======
+  /// Regression for the Phase 3 "Could not save rating" failure: the app saves a
+  /// star rating with `POST /outfits/:id/rating` and reads it back with `GET`.
+  /// A backend started before these routes existed answers 404, which is exactly
+  /// what the app reported, so this fails loudly against a stale process and
+  /// passes against a current one. It uses a synthetic outfit id so no real
+  /// outfit's rating is disturbed.
+  test('backend contract: outfit rating saves and reads back', () async {
+    try {
+      await call('GET', '/health');
+    } on SocketException {
+      markTestSkipped('Backend not running at $base (run backend/npm start).');
+      return;
+    } on TimeoutException {
+      markTestSkipped('Backend timed out at $base.');
+      return;
+    }
+
+    final login = await call('POST', '/auth/login', body: {
+      'email': 'karim@fashiontech.com',
+      'password': 'wardrobe2024',
+    }) as Map<String, dynamic>;
+    final token = login['accessToken'] as String;
+
+    const probe = 'contract-rating-probe';
+    final before = await call('GET', '/outfits/$probe/rating', token: token)
+        as Map<String, dynamic>;
+    expect(before['outfitId'], probe);
+    expect(before['rating'], anyOf(isNull, isA<int>()));
+
+    final saved = await call(
+      'POST',
+      '/outfits/$probe/rating',
+      body: {'rating': 4},
+      token: token,
+    ) as Map<String, dynamic>;
+    expect(saved['rating'], 4);
+
+    final read = await call('GET', '/outfits/$probe/rating', token: token)
+        as Map<String, dynamic>;
+    expect(read['rating'], 4, reason: 'a saved rating must read back');
+
+    final updated = await call(
+      'POST',
+      '/outfits/$probe/rating',
+      body: {'rating': 2},
+      token: token,
+    ) as Map<String, dynamic>;
+    expect(updated['rating'], 2);
+
+    final reread = await call('GET', '/outfits/$probe/rating', token: token)
+        as Map<String, dynamic>;
+    expect(reread['rating'], 2, reason: 're-rating must update in place');
+  }, timeout: suiteTimeout);
+
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   /// Streaming is the path the stylist screen actually uses, so it needs its
   /// own coverage: real `delta` events, and a `done` event whose reply is
   /// exactly the deltas joined back together.
@@ -241,6 +323,7 @@ void main() {
 
     final deltas = <String>[];
     Map<String, dynamic>? done;
+<<<<<<< HEAD
     // The stream belongs to a signed-in user, so it needs a bearer token.
     final login = await call('POST', '/auth/login', body: {
       'email': 'karim@fashiontech.com',
@@ -248,18 +331,26 @@ void main() {
     }) as Map<String, dynamic>;
     final token = login['accessToken'] as String;
 
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     final client = HttpClient();
     try {
       final req = await client.openUrl('POST', Uri.parse('$base/ai/chat/stream'));
       req.headers.contentType = ContentType.json;
+<<<<<<< HEAD
       req.headers.set('authorization', 'Bearer $token');
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
       req.write(jsonEncode({
         'message': 'I never wear sneakers. Something for a weekend walk.',
         'conversationId': 'contract-stream',
       }));
 
       var event = '';
+<<<<<<< HEAD
       var notices = 0;
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
       final res = await req.close();
       expect(res.statusCode, lessThan(400));
       await for (final line
@@ -272,6 +363,7 @@ void main() {
             deltas.add((payload as Map)['delta'] as String);
           } else if (event == 'done') {
             done = (payload as Map).cast<String, dynamic>();
+<<<<<<< HEAD
           } else if (event == 'notice') {
             // The free tier is busy much of the time, so a `notice` - LLM
             // unavailable, rule engine answered - is expected and still has to
@@ -287,6 +379,13 @@ void main() {
         expect(deltas, isNotEmpty,
             reason: 'a notice must still be followed by a full reply');
       }
+=======
+          } else if (event == 'error') {
+            fail('stream reported an error: $line');
+          }
+        }
+      }
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     } finally {
       client.close();
     }
@@ -303,11 +402,14 @@ void main() {
     expect((outfit!['itemIds'] as List), isNotEmpty);
     expect(outfit['match'], isA<int>());
 
+<<<<<<< HEAD
     // The stream `done` carries the same semantic envelope as the non-stream
     // body: reply, outfit, weather, style memory and the answering source.
     expect(done['source'], isA<String>());
     expect(done['memory'], isA<Map>());
 
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     // The exclusion the message stated must survive into what gets recommended.
     final names = ((outfit['items'] as List?) ?? const [])
         .cast<Map>()

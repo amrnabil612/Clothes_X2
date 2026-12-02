@@ -43,7 +43,11 @@ void main() {
     // Open the wardrobe like the app does: pushed onto the navigation stack
     // while earlier screens keep their ListenableBuilder mounted.
     nav.currentState!.push(
+<<<<<<< HEAD
       MaterialPageRoute<void>(builder: (_) => WardrobeScreen()),
+=======
+      MaterialPageRoute<void>(builder: (_) => const WardrobeScreen()),
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     );
     await tester.pump();
     await tester.pumpAndSettle();

@@ -48,6 +48,7 @@ class ApiClient {
 
   Future<dynamic> delete(String path) => _send('DELETE', path);
 
+<<<<<<< HEAD
   /// As [post], for endpoints that call the LLM and need [ApiConfig.aiTimeout].
   Future<dynamic> postAi(String path, [Map<String, dynamic>? body]) =>
       _send('POST', path, body: body, timeout: ApiConfig.aiTimeout);
@@ -56,6 +57,8 @@ class ApiClient {
   Future<dynamic> getAi(String path, [Map<String, String>? query]) =>
       _send('GET', path, query: query, timeout: ApiConfig.aiTimeout);
 
+=======
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   /// Server-sent-events POST ([path]) used by the stylist stream.
   ///
   /// Yields `({String event, Map<String, dynamic> data})` for every `event:`
@@ -64,9 +67,13 @@ class ApiClient {
   ///
   /// Events emitted by `POST /ai/chat/stream`:
   ///   `delta` → `{delta, synthetic?}`  text fragments
+<<<<<<< HEAD
   ///   `notice` → `{error, recoverable: true}` the LLM was unavailable and the
   ///              rule engine answered instead; the reply still arrives
   ///   `error` → `{error, recoverable?}` terminal, no reply is coming
+=======
+  ///   `error` → `{error, recoverable?}`
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
   ///   `done`  → the assembled turn (reply, outfit, weather, memory, source)
   Stream<({String event, Map<String, dynamic> data})> streamPost(
     String path,
@@ -79,6 +86,7 @@ class ApiClient {
 
     final http.StreamedResponse response;
     try {
+<<<<<<< HEAD
       // Covers headers only: the server flushes them before it does any work, so
       // this is not the time the model takes to think. It is generous anyway,
       // because a busy event loop must not be reported to the user as a
@@ -86,6 +94,9 @@ class ApiClient {
       response = await _http
           .send(request)
           .timeout(timeout ?? ApiConfig.aiTimeout);
+=======
+      response = await _http.send(request).timeout(timeout ?? ApiConfig.timeout);
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     } on TimeoutException {
       throw ApiException('Stylist timed out.');
     } on http.ClientException {
@@ -184,7 +195,11 @@ class ApiClient {
             : 'Upload failed (${res.statusCode})';
         throw ApiException(msg, status: res.statusCode);
       }
+<<<<<<< HEAD
       return _unwrap(decoded);
+=======
+      return decoded;
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
     } on TimeoutException {
       throw ApiException('Upload timed out.');
     } on http.ClientException {
@@ -223,9 +238,14 @@ class ApiClient {
       final request = http.Request(method, uri)
         ..headers.addAll(_headers);
       if (body != null) request.body = jsonEncode(body);
+<<<<<<< HEAD
       final streamed = await _http
           .send(request)
           .timeout(timeout ?? ApiConfig.timeout);
+=======
+      final streamed =
+          await _http.send(request).timeout(timeout ?? ApiConfig.timeout);
+>>>>>>> 060d75e3bb5aed346fdeb5772d84b8d744975c47
       final res = await http.Response.fromStream(streamed);
       final decoded = res.body.isEmpty ? {} : jsonDecode(res.body);
       if (res.statusCode >= 400) {
